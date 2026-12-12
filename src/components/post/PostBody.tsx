@@ -6,6 +6,7 @@ import Lightbox, { ZoomButton } from "./Lightbox";
 import TableScroll from "./TableScroll";
 import TransitionLink from "../TransitionLink";
 import { clipKey, isClip, isPdf, type ClipMap } from "@/lib/clips";
+import { pairColours } from "@/lib/colours";
 import Carousel from "./Carousel";
 import Clip from "./Clip";
 import PdfCard from "./PdfCard";
@@ -126,6 +127,21 @@ function remarkAlerts() {
   return walk;
 }
 
+// <mark>…</mark> and <span style="color:red">…</span>: highlighted and red words
+// (lib/colours; drawn in globals.css, where WRITE's are too)
+function remarkColours() {
+  const walk = (node: MdNode) => {
+    if (!node.children) return;
+    node.children = pairColours<MdNode>(node.children, (colour, children) => ({
+      type: colour,
+      children,
+      data: colour === "highlight" ? { hName: "mark" } : { hName: "span", hProperties: { dataTextRed: "" } },
+    }));
+    node.children.forEach(walk);
+  };
+  return walk;
+}
+
 // 04 body: the markdown in one 880px column, styled per v4. Code blocks, YouTube,
 // heading "#" links and the contents rail come in 3.3b / 3.3c.
 // `bare`: just the content, for a block of it shown inside WRITE's own column
@@ -143,7 +159,7 @@ export default function PostBody({
 }) {
   const content = (
     <Markdown
-      remarkPlugins={[remarkGfm, remarkAlerts, remarkImageLayouts]}
+      remarkPlugins={[remarkGfm, remarkAlerts, remarkImageLayouts, remarkColours]}
       // The editor's Preview shows images and clips still waiting for Save
       // (an image waiting there is the blob: of its file in memory)
       urlTransform={(url) => (/^(clip|pdf|upload|blob):/.test(url) ? url : defaultUrlTransform(url))}

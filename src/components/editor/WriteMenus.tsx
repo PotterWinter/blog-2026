@@ -201,7 +201,7 @@ export function LinkPopover({
 
 // ---------- the bar over a selection ----------
 
-// Words selected (with a mouse): a black bar over them — B · I · Code · Link
+// Words selected (with a mouse): a black bar over them — B · I · highlight · red · Code · Link
 export function BubbleBar({ editor, onLink }: { editor: TiptapEditor; onLink: () => void }) {
   const state = useEditorState({
     editor,
@@ -218,6 +218,8 @@ export function BubbleBar({ editor, onLink }: { editor: TiptapEditor; onLink: ()
         to,
         bold: e.isActive("bold"),
         italic: e.isActive("italic"),
+        highlight: e.isActive("highlight"),
+        red: e.isActive("red"),
         code: e.isActive("code"),
         link: e.isActive("link"),
       };
@@ -269,6 +271,8 @@ export function BubbleBar({ editor, onLink }: { editor: TiptapEditor; onLink: ()
     >
       {btn(<b>B</b>, "Bold", state.bold, () => editor.chain().focus().toggleBold().run())}
       {btn(<i>I</i>, "Italic", state.italic, () => editor.chain().focus().toggleItalic().run())}
+      {btn(<mark>A</mark>, "Highlight", state.highlight, () => editor.chain().focus().toggleMark("highlight").run())}
+      {btn(<span data-text-red="">A</span>, "Red text", state.red, () => editor.chain().focus().toggleMark("red").run())}
       {btn("Code", "Inline code", state.code, () => editor.chain().focus().toggleCode().run())}
       {btn("Link", "Link", state.link, onLink)}
     </div>,

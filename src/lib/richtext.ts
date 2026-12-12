@@ -5,6 +5,7 @@ import { gfmFromMarkdown, gfmToMarkdown } from "mdast-util-gfm";
 import { toMarkdown } from "mdast-util-to-markdown";
 import { gfm } from "micromark-extension-gfm";
 import { isClip, isPdf } from "./clips.ts";
+import { type Colour, colourTags, pairColours } from "./colours.ts";
 
 // WRITE (5.3d): a post's markdown body ↔ the Tiptap document the editor shows.
 //
@@ -38,11 +39,17 @@ type Marks = NonNullable<JSONContent["marks"]>;
 
 // ---------- markdown → document ----------
 
+// <mark>…</mark> and <span style="color:red">…</span> as one node each (lib/colours),
+// between the markdown tree and the marks of the same names
+type Coloured = { type: Colour; children: PhrasingContent[] };
+const coloured = (type: Colour, children: PhrasingContent[]) => ({ type, children }) as unknown as PhrasingContent;
+const isColour = (type: string): type is Colour => type in colourTags;
+
 // Inline content, or null when there's something WRITE can't show as text (an image,
 // inline HTML, a footnote): the whole block is then kept raw
 function inline(nodes: PhrasingContent[], marks: Marks = []): JSONContent[] | null {
   const out: JSONContent[] = [];
-  for (const n of nodes) {
+  for (const n of pairColours(nodes, coloured)) {
     const add = (m: Marks[number]) =>
       inline((n as { children: PhrasingContent[] }).children, [...marks, m]);
     let more: JSONContent[] | null;
@@ -83,7 +90,8 @@ function inline(nodes: PhrasingContent[], marks: Marks = []): JSONContent[] | nu
         more = add({ type: "link", attrs: { href: n.url, title: n.title ?? null } });
         break;
       default:
-        return null;
+        if (!isColour(n.type)) return null;
+        more = add({ type: n.type });
     }
     if (!more) return null;
     out.push(...more);
@@ -306,7 +314,7 @@ function phrasing(nodes: JSONContent[] = []): PhrasingContent[] {
       continue;
     }
     if (n.type !== "text" || !n.text) continue;
-    const marks = n.marks ?? [];
+    const marks = outward(n.marks ?? []);
     const code = marks.some((m) => m.type === "code");
     let node: PhrasingContent = code
       ? { type: "inlineCode", value: n.text }
@@ -315,6 +323,7 @@ function phrasing(nodes: JSONContent[] = []): PhrasingContent[] {
     for (const m of [...marks].reverse()) {
       if (m.type === "bold") node = { type: "strong", children: [node] };
       else if (m.type === "italic") node = { type: "emphasis", children: [node] };
+      else if (isColour(m.type)) node = coloured(m.type, [node]);
       else if (m.type === "strike") node = { type: "delete", children: [node] };
       else if (m.type === "link")
         node = {
@@ -326,7 +335,28 @@ function phrasing(nodes: JSONContent[] = []): PhrasingContent[] {
     }
     out.push(node);
   }
-  return merge(out);
+  return tagged(merge(out));
+}
+
+// Coloured words: the colours go outside bold and italic, inside a link. Thai has no
+// spaces, and "**" between a tag and a letter isn't read as bold: **ก<mark>ข</mark>**ค
+// shows its stars, **ก**<mark>**ข**</mark>ค doesn't. And a link half coloured stays one.
+const DEPTH = ["link", "highlight", "red", "bold", "italic", "strike", "code"];
+function outward(marks: Marks): Marks {
+  if (!marks.some((m) => isColour(m.type))) return marks;
+  return [...marks].sort((a, b) => DEPTH.indexOf(a.type) - DEPTH.indexOf(b.type));
+}
+
+// The colours' nodes back to the tags they're written as
+function tagged(nodes: PhrasingContent[]): PhrasingContent[] {
+  return nodes.flatMap((n) => {
+    if (!("children" in n)) return [n];
+    const children = tagged(n.children);
+    const { type } = n as unknown as Coloured;
+    if (!isColour(type)) return [{ ...n, children } as PhrasingContent];
+    const [open, close] = colourTags[type];
+    return [{ type: "html", value: open }, ...children, { type: "html", value: close }];
+  });
 }
 
 // Neighbours wrapped the same way share one wrapper: **one two**, not **one****two**

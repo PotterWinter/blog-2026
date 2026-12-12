@@ -2,6 +2,7 @@
 
 import {
   Extension,
+  Mark,
   Node,
   mergeAttributes,
   textblockTypeInputRule,
@@ -81,6 +82,22 @@ const Source = Extension.create({
       },
     ];
   },
+});
+
+// Highlighted and red words (owner, 12 Dec 69): one yellow, one red, no palette. In the
+// .md they're <mark> and <span style="color:red"> (lib/colours). A word can be both.
+const Highlight = Mark.create({
+  name: "highlight",
+  parseHTML: () => [{ tag: "mark" }],
+  renderHTML: () => ["mark", 0],
+  addKeyboardShortcuts() {
+    return { "Mod-Shift-h": () => this.editor.commands.toggleMark(this.name) };
+  },
+});
+const Red = Mark.create({
+  name: "red",
+  parseHTML: () => [{ tag: "span[data-text-red]" }],
+  renderHTML: () => ["span", { "data-text-red": "" }, 0],
 });
 
 // "> [!NOTE]" — v4's note box: a grey panel with its label
@@ -332,7 +349,7 @@ type Tool = {
   label: ReactNode;
   off?: (e: TiptapEditor) => boolean; // greyed out (nothing to undo)
   name: string;
-  keys: string;
+  keys?: string;
   run: (e: TiptapEditor) => void;
   on?: (e: TiptapEditor) => boolean;
 };
@@ -370,6 +387,19 @@ const TOOLS: (Tool | "|")[] = [
     keys: "⌘I",
     run: (e) => e.chain().focus().toggleItalic().run(),
     on: (e) => e.isActive("italic"),
+  },
+  {
+    label: <mark>A</mark>,
+    name: "Highlight",
+    keys: "⇧⌘H",
+    run: (e) => e.chain().focus().toggleMark("highlight").run(),
+    on: (e) => e.isActive("highlight"),
+  },
+  {
+    label: <span data-text-red="">A</span>,
+    name: "Red text",
+    run: (e) => e.chain().focus().toggleMark("red").run(),
+    on: (e) => e.isActive("red"),
   },
   {
     label: "H2",
@@ -552,7 +582,7 @@ function Toolbar({ editor, pill = false }: { editor: TiptapEditor; pill?: boolea
             type="button"
             className={pill ? styles.pillTool : styles.writeTool}
             data-on={state.on[i] || undefined}
-            data-tip={pill ? undefined : `${t.name} · ${t.keys}`}
+            data-tip={pill ? undefined : [t.name, t.keys].filter(Boolean).join(" · ")}
             aria-label={t.name}
             aria-pressed={state.on[i]}
             disabled={t.name.includes("comes") || state.off[i]}
@@ -799,6 +829,8 @@ export default function WriteBox({
         bulletList: { HTMLAttributes: { class: postStyles.ul } },
         orderedList: { HTMLAttributes: { class: postStyles.ol } },
       }),
+      Highlight,
+      Red,
       Code,
       Note,
       Raw,

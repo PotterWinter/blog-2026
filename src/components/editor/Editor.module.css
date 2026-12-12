@@ -1636,6 +1636,21 @@
   color: var(--ink);
 }
 
+/* The Highlight button's A, a chip of the yellow; the red A, lighter where it's on ink */
+.bubble mark,
+.writeTool mark,
+.pillTool mark {
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--ink);
+}
+
+.bubble button:not([data-on]) [data-text-red],
+.writeTool[data-on] [data-text-red],
+.pillTool[data-on] [data-text-red] {
+  color: #ff7a6e;
+}
+
 /* ---------- WRITE: tables (as 04's .tableWrap) ---------- */
 /* A link to another site wears the page's ↗ here too, so WRITE reads as it'll look
    live (owner, 4 Oct 69). Drawn after it, never part of the text. */

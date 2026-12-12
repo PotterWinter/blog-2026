@@ -12,6 +12,10 @@
   --line-inverse: #232529;
   --error: #d23a2e;
   --success: #22a355;
+  /* Words picked out in a post (owner, 12 Dec 69): the red is --error darker, to read on
+     the yellow too */
+  --highlight: #ffef85;
+  --text-red: #c4281c;
 
   /* Font stacks: Thai falls back to IBM Plex Sans Thai in every stack */
   --ff-sans: "Helvetica Neue", Helvetica, var(--font-plex-thai), Arial, sans-serif;
@@ -72,6 +76,18 @@
   :root {
     --inset: 44px;
   }
+}
+
+/* ---------- Highlighted and red words, in a post and in WRITE ---------- */
+mark {
+  color: inherit;
+  background-color: var(--highlight);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+[data-text-red] {
+  color: var(--text-red);
 }
 
 /* ---------- Reset ---------- */
