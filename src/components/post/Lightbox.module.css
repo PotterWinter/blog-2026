@@ -68,6 +68,8 @@
   color: rgba(238, 238, 239, 0.7);
 }
 
+/* × and ← → lie over the image when it's wide or enlarged: difference, light over the
+   black and dark over a pale image (owner, 14 Dec 69 — the arrow was lost on one) */
 .close {
   position: absolute;
   top: 12px;
@@ -80,7 +82,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #eeeeef;
+  color: #fff;
+  mix-blend-mode: difference;
   cursor: pointer;
 }
 
@@ -110,7 +113,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #eeeeef;
+  color: #fff;
+  mix-blend-mode: difference;
   cursor: pointer;
   transition: transform 0.25s ease;
 }
