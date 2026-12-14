@@ -282,7 +282,7 @@ export default function PostBody({
                   {
                     src: mediaSrc(String(c.properties.src ?? "")),
                     alt: String(c.properties.alt ?? ""),
-                    caption: String(c.properties.title ?? c.properties.alt ?? ""),
+                    caption: String(c.properties.title ?? ""), // never the alt: that is for screen readers
                   },
                 ]
               : [],
@@ -317,9 +317,7 @@ export default function PostBody({
           const first = (node?.children ?? []).find((c) => c.type === "element" && c.tagName === "img");
           const raw = first?.type === "element" ? String(first.properties.src ?? "") : "";
           if (layout === "full" && images.length === 1 && isClip(raw)) {
-            // its caption is its title only (an image's falls back to its alt)
-            const title = first?.type === "element" ? first.properties.title : undefined;
-            return <Clip entry={clips[clipKey(raw)] ?? clips[raw]} alt={img.alt} caption={title ? String(title) : undefined} full />;
+            return <Clip entry={clips[clipKey(raw)] ?? clips[raw]} alt={img.alt} caption={img.caption || undefined} full />;
           }
           if (layout !== "full") {
             return (
@@ -357,7 +355,7 @@ export default function PostBody({
           ) : (
             <figure className={styles.figure}>
               <FitImage src={mediaSrc(String(src ?? ""))} alt={alt ?? ""} />
-              <ZoomButton src={mediaSrc(String(src ?? ""))} alt={alt ?? ""} caption={title ?? alt ?? ""} />
+              <ZoomButton src={mediaSrc(String(src ?? ""))} alt={alt ?? ""} caption={title ?? ""} />
               {title && <figcaption>{title}</figcaption>}
             </figure>
           ),
