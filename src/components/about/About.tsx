@@ -164,7 +164,7 @@ export default function About() {
       </div>
 
       <div className={styles.bands}>
-        <Band label="Timeline" className={styles.timelineBand}>
+        <Band label="Timeline">
           <ol className={styles.timeline}>
             {timeline.map((t) => (
               <li key={t.when} className={styles.entry}>

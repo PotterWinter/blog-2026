@@ -41,6 +41,18 @@ export default function Preview({
   clips: ClipMap; // saved ones by path, waiting ones as "clip:<key>"
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  // "Back to Blog" stays under this bar here, not the site's nav: how tall it is, as it
+  // wraps on a phone (Post.module.css .back)
+  const barRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const measure = () => rootRef.current?.style.setProperty("--back-under", `${bar.offsetHeight}px`);
+    measure();
+    const seen = new ResizeObserver(measure);
+    seen.observe(bar);
+    return () => seen.disconnect();
+  }, []);
   // Where you were writing, at the height it sat (anchor.ts): while it slides in, held
   // over the screen, its own scroll; once in, the page's — before the frame is drawn,
   // so the swap from one to the other never shows. Images above it come in after (the
@@ -203,7 +215,7 @@ export default function Preview({
         if (href === "/" || href === "/project") onClose();
       }}
     >
-      <div className={styles.previewBar}>
+      <div ref={barRef} className={styles.previewBar}>
         <span className="label">Preview</span>
         <span className={styles.previewNote}>as it will look · unsaved edits included · not on the site</span>
         <button type="button" className={styles.link} onClick={onClose}>

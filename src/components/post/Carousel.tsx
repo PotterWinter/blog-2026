@@ -21,7 +21,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 // pointer becomes the long arrow Previous / Next have (ArrowCursor, inverting over dark
 // as the dots do), left back, right on (owner, 5 Oct 69). Not while the contents rail is
 // open, which the mouse crosses the right side to reach: then only Previous / Next under
-// it (Post.module.css .half).
+// it (Post.module.css .half), which show with a mouse too (owner, 27 Dec 69).
 export default function Carousel({ slides, ratio }: { slides: Slide[]; ratio: string }) {
   const n = slides.length;
   const loops = n > 1;

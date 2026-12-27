@@ -21,16 +21,29 @@
 /* Phones: tighter round "Back to Blog" than v4 (56 + its 15px tap band each side —
    the owner found it too far, 30 Sep 69) */
 .head {
-  padding: 29px var(--page-x) 56px;
+  padding: 0 var(--page-x) 56px;
 }
 
 /* Optically even: 46px from the cover to the caps of BACK TO BLOG, and 46 from their
    baseline to the title's caps (the boxes differ; the big title carries space above
-   its capitals) */
+   its capitals).
+   It stays under the nav bar to the end of the article, its size the same (owner, 27 Dec
+   69; BackLink sets --stuck). Drawn in difference as the contents rail is: its colour is
+   the inverse of --ink, which over white paper comes out as --ink. Sticky, a stacking
+   context of its own, so the blend is on it, not on the link. */
 .back {
+  --stuck: 0;
+  /* The bar's height: the logo's line, its padding, its rule */
+  --bar-h: calc(var(--fs-logo) * 1.25 + 14.5px);
+  position: sticky;
+  top: calc(var(--back-under, var(--bar-h)) - 3px); /* the tap band adds 15: 12 clear */
+  z-index: 5;
   display: flex;
   align-items: center;
-  margin-bottom: 22px;
+  margin: 29px 0 22px;
+  padding: 0 var(--page-x);
+  mix-blend-mode: difference;
+  pointer-events: none; /* only the words are pressed, not the row */
 }
 
 /* Phones: a 15px band above and below to tap (v4) */
@@ -38,9 +51,10 @@
   display: inline-block;
   padding: 15px 0;
   font-size: 12px;
-  color: var(--ink);
-  opacity: 0.45;
+  color: var(--ink-inverse);
+  opacity: calc(0.45 + 0.55 * var(--stuck));
   transition: opacity 0.28s ease;
+  pointer-events: auto;
 }
 
 .backLink svg {
@@ -1244,6 +1258,12 @@
   border-top: var(--rule-row);
 }
 
+/* The line over Previous / Next is ink, not the grey of the other rules (owner, 27 Dec
+   69). The carousel's only: the PDF card shares .slideNav */
+.carousel .slideNav {
+  border-top-color: var(--ink);
+}
+
 /* The pointer becomes v4's long arrow over Previous / Next (ArrowCursor, data-arrow) */
 .slideNav button {
   padding: 12px 24px 20px 0;
@@ -1312,16 +1332,12 @@
   display: none;
 }
 
-/* With a mouse the image's halves are Previous / Next already — the row under it said
-   the same twice (owner, 6 Oct 69). Kept in its place, unseen, so nothing moves when
-   it's needed: while the contents rail is open the halves are off, and it's back */
+/* With a mouse the row under it shows too, its words the size of "Back to Blog"
+   (.backLink) — it was hidden, the halves being Previous / Next already (owner, 27 Dec
+   69) */
 @media (hover: hover) and (pointer: fine) {
-  .slideNav {
-    visibility: hidden;
-  }
-
-  :global(body):has(.toc[data-open]) .slideNav {
-    visibility: visible;
+  .carousel .slideNav button {
+    font-size: 12px;
   }
 }
 
@@ -1434,12 +1450,9 @@
 
 /* ---------- 768 up: the facts sit in three columns ---------- */
 @media (min-width: 768px) {
-  .head {
-    padding-top: 56px;
-  }
-
   .back {
-    margin-bottom: 56px;
+    top: calc(var(--back-under, var(--bar-h)) + 14px);
+    margin: 56px 0;
   }
 
   .backLink {
@@ -1697,8 +1710,8 @@
     display: block;
   }
 
-  /* The halves do it already: no row kept for it either (owner, 13 Oct 69 — the
-     carousel keeps its place, unseen; here the gap read as a mistake) */
+  /* The halves do it already: no row kept for it either (owner, 13 Oct 69 —
+     the carousel shows its own) */
   .pdfNav {
     display: none;
   }

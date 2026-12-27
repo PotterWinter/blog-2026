@@ -10,7 +10,7 @@ const PULL = 0.16;
 const DAMP = 0.64;
 const SCALE = [0.22, 0.68] as const;
 const DOT = 8;
-// Crossing the 2px gap (or the row air) between two cards shouldn't hide the dot
+// Crossing the 3px gap (or the row air) between two cards shouldn't hide the dot
 const GRACE_MS = 90;
 // Phones: the card being read is the last one whose top has scrolled above this line
 // (a share of the screen height, from the top)

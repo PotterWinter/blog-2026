@@ -1,11 +1,12 @@
-/* 1 column → 2 at 768 → 3 at 1024, 2px between columns.
+/* 1 column → 2 at 768 → 3 at 1024, 3px between columns (owner, 27 Dec 69;
+   v4 has 2).
    Only the first card of each row draws the row rule, stretched across all columns
    (--row-rule: n card widths + the gaps between them). The first row has no rule and
    only 2px of top padding (v4). */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  column-gap: 2px;
+  column-gap: 3px;
   margin: 0 var(--page-x);
 }
 
@@ -23,7 +24,7 @@
   }
 
   .grid > * {
-    --row-rule: calc(200% + 2px);
+    --row-rule: calc(200% + 3px);
   }
 
   .grid > :nth-child(2n)::before {
@@ -41,7 +42,7 @@
   }
 
   .grid > * {
-    --row-rule: calc(300% + 4px);
+    --row-rule: calc(300% + 6px);
   }
 
   /* Reset the 2-column choice, then keep only the cards that start a row of 3 */

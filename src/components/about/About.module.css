@@ -117,16 +117,12 @@
   gap: 16px;
   align-items: start;
   padding: 32px 0;
-  border-top: 0.5px solid var(--ink);
+  border-top: var(--rule-section); /* v4: 0.5px, which looked faint beside the rest (owner, 27 Dec 69) */
 }
 
 .bandLabel {
   padding-top: 6px;
   font-weight: 400;
-}
-
-.timelineBand {
-  border-top-width: 1px;
 }
 
 .nowBand {

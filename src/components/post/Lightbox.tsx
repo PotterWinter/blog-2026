@@ -8,8 +8,9 @@ import postStyles from "./Post.module.css";
 type Shot = { src: string; alt: string; caption: string };
 
 // An image in a post, opened on its own over the page (owner, 5 Oct 69): with a mouse
-// from the ⤢ in its corner only (shown while the mouse is over the image — the image
-// itself keeps the plain pointer, and a carousel's halves step it); a finger taps the
+// from the ⤢ in its corner (shown while the mouse is over the image, which keeps the
+// plain pointer) or by a double click on it (owner, 27 Dec 69) — but a carousel's only
+// from the ⤢, as its halves step it; a finger taps the
 // image twice (owner, 6 Oct 69 — once opened it while scrolling past). Black around it, its caption under it; × / Esc / a press beside it
 // closes it. On a phone the fingers zoom it (the page's own pinch) and a pull down
 // closes it; with a mouse a press on it shows it larger — the file's own pixels, or
@@ -58,8 +59,13 @@ export default function Lightbox() {
       const el = (e.target as Element).closest<HTMLElement>("[data-zoom]");
       if (!el || !post.contains(el) || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const img = el instanceof HTMLImageElement ? el : null;
-      if (img && matchMedia("(hover: hover) and (pointer: fine)").matches) return; // a mouse: the ⤢
-      if (img) {
+      const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+      if (img && mouse) {
+        // A mouse: the second click of a double click. Not in a set (carousel, PDF),
+        // whose clicks step it: only the ⤢ there
+        if (e.detail !== 2 || img.closest("[data-slides]")) return;
+        getSelection()?.removeAllRanges(); // the double click selected words near it
+      } else if (img) {
         // A finger: the second tap on the same image within 350ms
         const now = e.timeStamp;
         const twice = tapped?.el === img && now - tapped.at < 350;
