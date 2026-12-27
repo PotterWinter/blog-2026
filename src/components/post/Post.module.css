@@ -21,40 +21,29 @@
 /* Phones: tighter round "Back to Blog" than v4 (56 + its 15px tap band each side —
    the owner found it too far, 30 Sep 69) */
 .head {
-  padding: 0 var(--page-x) 56px;
+  padding: 29px var(--page-x) 56px;
 }
 
 /* Optically even: 46px from the cover to the caps of BACK TO BLOG, and 46 from their
    baseline to the title's caps (the boxes differ; the big title carries space above
-   its capitals).
-   It stays under the nav bar to the end of the article, its size the same (owner, 27 Dec
-   69; BackLink sets --stuck). Drawn in difference as the contents rail is: its colour is
-   the inverse of --ink, which over white paper comes out as --ink. Sticky, a stacking
-   context of its own, so the blend is on it, not on the link. */
+   its capitals) */
 .back {
-  --stuck: 0;
-  /* The bar's height: the logo's line, its padding, its rule */
-  --bar-h: calc(var(--fs-logo) * 1.25 + 14.5px);
-  position: sticky;
-  top: calc(var(--back-under, var(--bar-h)) - 3px); /* the tap band adds 15: 12 clear */
-  z-index: 5;
   display: flex;
   align-items: center;
-  margin: 29px 0 22px;
-  padding: 0 var(--page-x);
-  mix-blend-mode: difference;
-  pointer-events: none; /* only the words are pressed, not the row */
+  margin-bottom: 22px;
 }
 
-/* Phones: a 15px band above and below to tap (v4) */
+/* Phones: a 15px band above and below to tap (v4). Size and colour are .label's: 12px and
+   ink here lost to it on the live site, whose CSS comes in another order than dev's.
+   Phones keep that look, 768 up is 12px (owner, 27 Dec 69) — by .back .backLink, which
+   wins in either order */
 .backLink {
   display: inline-block;
   padding: 15px 0;
-  font-size: 12px;
-  color: var(--ink-inverse);
-  opacity: calc(0.45 + 0.55 * var(--stuck));
+  font-size: var(--fs-label);
+  color: var(--muted);
+  opacity: 0.45;
   transition: opacity 0.28s ease;
-  pointer-events: auto;
 }
 
 .backLink svg {
@@ -1332,9 +1321,8 @@
   display: none;
 }
 
-/* With a mouse the row under it shows too, its words the size of "Back to Blog"
-   (.backLink) — it was hidden, the halves being Previous / Next already (owner, 27 Dec
-   69) */
+/* With a mouse the row under it shows too, its words the size of "Back to Blog" — it was
+   hidden, the halves being Previous / Next already (owner, 27 Dec 69) */
 @media (hover: hover) and (pointer: fine) {
   .carousel .slideNav button {
     font-size: 12px;
@@ -1450,13 +1438,17 @@
 
 /* ---------- 768 up: the facts sit in three columns ---------- */
 @media (min-width: 768px) {
-  .back {
-    top: calc(var(--back-under, var(--bar-h)) + 14px);
-    margin: 56px 0;
+  .head {
+    padding-top: 56px;
   }
 
-  .backLink {
+  .back {
+    margin-bottom: 56px;
+  }
+
+  .back .backLink {
     padding: 0;
+    font-size: 12px;
   }
 
   .copy {

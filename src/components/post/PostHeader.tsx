@@ -4,7 +4,6 @@ import { longDate, readingMinutes } from "@/lib/format";
 import { categories } from "@/lib/site";
 import { still, type ClipEntry } from "@/lib/clips";
 import TransitionLink from "../TransitionLink";
-import BackLink from "./BackLink";
 import { ClipVideo, FILL } from "./Clip";
 import styles from "./Post.module.css";
 import ProjectLead from "./ProjectLead";
@@ -54,9 +53,24 @@ export default function PostHeader({
         )}
       </div>
 
-      {/* Outside .head, so it can stay under the nav bar to the end of the article */}
-      <BackLink project={project} />
       <div className={styles.head}>
+        <div className={styles.back} data-reveal>
+          <TransitionLink href={project ? "/project" : "/"} className={`label ${styles.backLink}`}>
+            <svg
+              viewBox="0 0 26 14"
+              width="1.3em"
+              height="0.7em"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="square"
+              aria-hidden="true"
+            >
+              <path vectorEffect="non-scaling-stroke" d="M26 7H2M7 1.5 1 7l6 5.5" />
+            </svg>{" "}
+            {project ? "Back to Projects" : "Back to Blog"}
+          </TransitionLink>
+        </div>
         {project && post.links.length > 0 ? (
           <ProjectLead
             title={post.title}
